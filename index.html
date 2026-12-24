@@ -6,175 +6,557 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#176b38">
 <title>Kisan Soil Doctor</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f7f0;color:#183322}
-header{background:#176b38;color:white;padding:25px 18px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:27px}
-header p{margin-bottom:0}
-main{padding:16px;max-width:650px;margin:auto}
-.card{background:white;padding:18px;border-radius:16px;margin:15px 0;box-shadow:0 3px 12px #00000010}
-h2{font-size:19px;color:#176b38;margin-top:0}
-label{display:block;font-weight:bold;margin:13px 0 6px}
-input,select{width:100%;padding:13px;border:1px solid #ccd8cc;border-radius:9px;font-size:16px;background:white}
-button{border:0;border-radius:10px;padding:14px;background:#176b38;color:white;font-size:16px;font-weight:bold;width:100%;margin-top:15px}
-.secondary{background:#e4f1e5;color:#176b38}
-.result{display:none;line-height:1.7}
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:#f1f7f0;
+ color:#203b2b;
+}
+header{
+ background:#176b38;
+ color:white;
+ padding:24px 16px;
+ text-align:center;
+}
+header h1{margin:0 0 8px;font-size:27px}
+header p{margin:0;font-size:14px}
+.container{
+ max-width:850px;
+ margin:20px auto;
+ padding:0 14px;
+}
+.card{
+ background:white;
+ padding:22px;
+ margin-bottom:18px;
+ border-radius:20px;
+ box-shadow:0 5px 20px #0000000c;
+}
+h2{font-size:21px;margin:0 0 18px;color:#176b38}
+label{
+ display:block;
+ font-weight:bold;
+ margin:16px 0 8px;
+}
+input,select{
+ width:100%;
+ padding:16px;
+ border:1px solid #cbd9cd;
+ border-radius:13px;
+ font-size:17px;
+ background:#fff;
+ color:#203b2b;
+}
+button{
+ border:0;
+ border-radius:13px;
+ padding:16px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.primary{
+ background:#176b38;
+ color:white;
+ width:100%;
+ margin-top:20px;
+}
+.secondary{
+ background:#e6f1e7;
+ color:#176b38;
+}
+.topbar{
+ display:flex;
+ justify-content:flex-end;
+ gap:10px;
+ margin-bottom:14px;
+}
+.topbar button{padding:10px 15px;font-size:14px}
+.result{
+ display:none;
+ background:#f5faf4;
+ border-left:5px solid #176b38;
+ padding:18px;
+ border-radius:12px;
+ margin-top:18px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
 .result h3{color:#176b38}
-footer{text-align:center;padding:20px;color:#647568;font-size:13px}
+.notice{
+ background:#fff6df;
+ color:#674f15;
+ padding:17px;
+ border-radius:15px;
+ line-height:1.6;
+ margin-top:15px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.small{font-size:13px;color:#65776a;line-height:1.5}
+footer{
+ text-align:center;
+ padding:25px 12px;
+ color:#718176;
+}
+@media(max-width:550px){
+ .grid{grid-template-columns:1fr}
+ .card{padding:18px}
+ header h1{font-size:24px}
+}
+@media print{
+ body{background:white}
+ header,.topbar,.no-print,.primary{display:none!important}
+ .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ .result{display:block!important}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>🌱 Kisan Soil Doctor</h1>
-<p>Smart Soil Testing & Crop Advisory for Indian Farmers</p>
+ <h1>🌱 Kisan Soil Doctor</h1>
+ <p id="tagline">Smart Soil Testing & Fertilizer Calculator</p>
 </header>
 
-<main>
+<div class="container">
 
-<div class="card">
-<h2>👨‍🌾 Farmer Details</h2>
-<label>Farmer Name</label>
-<input id="farmer" placeholder="Enter farmer name">
-
-<label>District</label>
-<select id="district">
-<option>Udhampur</option>
-<option>Jammu</option>
-<option>Kathua</option>
-<option>Samba</option>
-<option>Reasi</option>
-<option>Rajouri</option>
-<option>Poonch</option>
-<option>Doda</option>
-<option>Kishtwar</option>
-<option>Ramban</option>
-<option>Srinagar</option>
-<option>Anantnag</option>
-<option>Baramulla</option>
-<option>Other</option>
-</select>
-
-<label>Crop</label>
-<select id="crop">
-<option>Wheat</option>
-<option>Rice</option>
-<option>Maize</option>
-<option>Mustard</option>
-<option>Apple</option>
-<option>Vegetables</option>
-</select>
+<div class="topbar no-print">
+ <button class="secondary" onclick="changeLanguage()" id="langButton">हिंदी</button>
 </div>
 
 <div class="card">
-<h2>🧪 Soil Test Results</h2>
+ <h2 id="farmerHeading">Farmer Information</h2>
 
-<label>Soil pH (0–14)</label>
-<input type="number" id="ph" min="0" max="14" step="0.1" placeholder="Example: 7.2">
+ <label id="nameLabel">Farmer Name</label>
+ <input id="farmer" type="text" placeholder="Enter farmer name">
 
-<label>EC (dS/m)</label>
-<input type="number" id="ec" min="0" step="0.01" placeholder="Example: 0.5">
+ <label id="districtLabel">District</label>
+ <select id="district">
+  <option value="">Select District</option>
+  <option>Jammu</option>
+  <option>Samba</option>
+  <option>Kathua</option>
+  <option>Udhampur</option>
+  <option>Reasi</option>
+  <option>Rajouri</option>
+  <option>Poonch</option>
+  <option>Doda</option>
+  <option>Kishtwar</option>
+  <option>Ramban</option>
+  <option>Srinagar</option>
+  <option>Budgam</option>
+  <option>Ganderbal</option>
+  <option>Baramulla</option>
+  <option>Bandipora</option>
+  <option>Kupwara</option>
+  <option>Anantnag</option>
+  <option>Kulgam</option>
+  <option>Pulwama</option>
+  <option>Shopian</option>
+ </select>
 
-<label>Organic Carbon (%)</label>
-<input type="number" id="oc" min="0" step="0.01" placeholder="Example: 0.6">
-
-<label>Nitrogen (kg/ha)</label>
-<input type="number" id="n" min="0" placeholder="Enter value">
-
-<label>Phosphorus (kg/ha)</label>
-<input type="number" id="p" min="0" placeholder="Enter value">
-
-<label>Potassium (kg/ha)</label>
-<input type="number" id="k" min="0" placeholder="Enter value">
-
-<button onclick="analyze()">Analyze My Soil</button>
+ <label id="cropLabel">Select Crop</label>
+ <select id="crop">
+  <option value="">Select Crop</option>
+  <option>Wheat</option>
+  <option>Rice</option>
+  <option>Maize</option>
+  <option>Mustard</option>
+  <option>Apple</option>
+  <option>Vegetables</option>
+  <option>Pulses</option>
+  <option>Other</option>
+ </select>
 </div>
 
-<div class="card result" id="result">
-<h2>📊 Soil Health Report</h2>
-<div id="report"></div>
-<button onclick="window.print()" class="secondary">Print / Save PDF</button>
-<button onclick="location.reload()" class="secondary">New Test</button>
+<div class="card">
+ <h2 id="soilHeading">Soil Test Results</h2>
+
+ <div class="grid">
+  <div>
+   <label>Soil pH</label>
+   <input id="ph" type="number" step="0.01" placeholder="e.g. 7.2">
+  </div>
+  <div>
+   <label>EC (dS/m)</label>
+   <input id="ec" type="number" step="0.01" placeholder="e.g. 0.8">
+  </div>
+  <div>
+   <label>Organic Carbon (%)</label>
+   <input id="oc" type="number" step="0.01" placeholder="e.g. 0.65">
+  </div>
+  <div>
+   <label>Nitrogen (N) kg/ha</label>
+   <input id="n" type="number" step="0.1" placeholder="e.g. 280">
+  </div>
+  <div>
+   <label>Phosphorus (P) kg/ha</label>
+   <input id="p" type="number" step="0.1" placeholder="e.g. 25">
+  </div>
+  <div>
+   <label>Potassium (K) kg/ha</label>
+   <input id="k" type="number" step="0.1" placeholder="e.g. 150">
+  </div>
+ </div>
+
+ <button class="primary" onclick="analyze()" id="analyzeButton">
+  Analyze Soil
+ </button>
+
+ <div class="result" id="soilResult"></div>
 </div>
 
-</main>
+<div class="card">
+ <h2 id="fertHeading">Fertilizer Calculator</h2>
+
+ <p class="small" id="fertIntro">
+ Enter the recommended nutrient doses from an official soil test
+ recommendation or local agricultural advisory.
+ </p>
+
+ <label id="nLabel">Recommended N (kg/ha)</label>
+ <input id="targetN" type="number" min="0" step="0.1" placeholder="e.g. 120">
+
+ <label id="pLabel">Recommended P₂O₅ (kg/ha)</label>
+ <input id="targetP" type="number" min="0" step="0.1" placeholder="e.g. 60">
+
+ <label id="kLabel">Recommended K₂O (kg/ha)</label>
+ <input id="targetK" type="number" min="0" step="0.1" placeholder="e.g. 40">
+
+ <label id="areaLabel">Field area (hectares)</label>
+ <input id="area" type="number" min="0.01" step="0.01" value="1">
+
+ <button class="primary" onclick="fertilizer()" id="fertButton">
+  Calculate Fertilizer Products
+ </button>
+
+ <div class="result" id="fertResult"></div>
+
+ <div class="notice" id="fertNotice">
+  Assumed grades: DAP 18-46-0, urea 46% N and MOP 0-0-60.
+  DAP supplies nitrogen too; this calculator subtracts it from the N target.
+  Confirm product grade, timing and placement locally.
+ </div>
+</div>
+
+<div class="notice">
+ <strong id="importantTitle">Important:</strong>
+ <span id="importantText">
+ Educational screening only, not a certified soil report.
+ N/P/K flags use broad prototype cut-offs (N 280, P 22, K 120 kg/ha),
+ not universal Low/Medium/High standards. Interpretation depends on
+ extraction method, soil, crop, region and local calibration.
+ No fertilizer dose is prescribed from these values.
+ </span>
+</div>
+
+<div class="card no-print">
+ <button class="primary" onclick="window.print()" id="pdfButton">
+  Print / Save Report as PDF
+ </button>
+ <button class="secondary" style="width:100%;margin-top:12px"
+ onclick="resetForm()" id="resetButton">
+  New Test / Reset
+ </button>
+</div>
+
+</div>
 
 <footer>
-Kisan Soil Doctor | Smart Farming for Better Agriculture
+ Kisan Soil Doctor | Smart Farming for Better Agriculture
 </footer>
 
 <script>
+let language = "en";
+
+const translations = {
+ en: {
+  tagline:"Smart Soil Testing & Fertilizer Calculator",
+  farmerHeading:"Farmer Information",
+  nameLabel:"Farmer Name",
+  districtLabel:"District",
+  cropLabel:"Select Crop",
+  soilHeading:"Soil Test Results",
+  analyzeButton:"Analyze Soil",
+  fertHeading:"Fertilizer Calculator",
+  fertIntro:"Enter the recommended nutrient doses from an official soil test recommendation or local agricultural advisory.",
+  nLabel:"Recommended N (kg/ha)",
+  pLabel:"Recommended P₂O₅ (kg/ha)",
+  kLabel:"Recommended K₂O (kg/ha)",
+  areaLabel:"Field area (hectares)",
+  fertButton:"Calculate Fertilizer Products",
+  pdfButton:"Print / Save Report as PDF",
+  resetButton:"New Test / Reset",
+  importantTitle:"Important:",
+  langButton:"हिंदी",
+  namePlaceholder:"Enter farmer name",
+  selectDistrict:"Select District",
+  selectCrop:"Select Crop",
+  soilReport:"Soil Analysis Report",
+  farmer:"Farmer",
+  district:"District",
+  crop:"Crop",
+  date:"Date",
+  recommendations:"Soil observations",
+  acidic:"Acidic soil indication",
+  alkaline:"Alkaline soil indication",
+  suitable:"Within the broad screening range",
+  highEC:"EC is elevated; check salinity risk",
+  lowOC:"Organic Carbon is low by this screening cut-off",
+  lowN:"Nitrogen is below the prototype cut-off",
+  lowP:"Phosphorus is below the prototype cut-off",
+  lowK:"Potassium is below the prototype cut-off",
+  highOC:"Organic Carbon is not below the prototype cut-off",
+  highN:"Nitrogen is not below the prototype cut-off",
+  highP:"Phosphorus is not below the prototype cut-off",
+  highK:"Potassium is not below the prototype cut-off",
+  resultNote:"These are preliminary screening observations, not a certified diagnosis.",
+  fillAll:"Please enter all soil test values correctly.",
+  fillFert:"Please enter all three nutrient recommendations and a valid field area.",
+  fertResult:"Fertilizer Calculation",
+  perHa:"Per hectare",
+  totalField:"For your total field",
+  dap:"DAP (18-46-0)",
+  urea:"Urea (46% N)",
+  mop:"MOP (0-0-60)",
+  kg:"kg",
+  excess:"DAP alone supplies more nitrogen than the entered N target. Urea has not been calculated. Check the recommendation and product grades.",
+  calculated:"Calculation is based on the assumed fertilizer grades shown above. Verify before application."
+ },
+ hi: {
+  tagline:"मिट्टी की जाँच और खाद की गणना",
+  farmerHeading:"किसान की जानकारी",
+  nameLabel:"किसान का नाम",
+  districtLabel:"जिला",
+  cropLabel:"फसल चुनें",
+  soilHeading:"मिट्टी की जाँच के परिणाम",
+  analyzeButton:"मिट्टी का विश्लेषण करें",
+  fertHeading:"खाद कैलकुलेटर",
+  fertIntro:"सरकारी मिट्टी जाँच रिपोर्ट या स्थानीय कृषि सलाह में दी गई पोषक तत्वों की अनुशंसित मात्रा भरें।",
+  nLabel:"अनुशंसित N (kg/ha)",
+  pLabel:"अनुशंसित P₂O₅ (kg/ha)",
+  kLabel:"अनुशंसित K₂O (kg/ha)",
+  areaLabel:"खेत का क्षेत्रफल (हेक्टेयर)",
+  fertButton:"खाद की मात्रा निकालें",
+  pdfButton:"रिपोर्ट प्रिंट / PDF सेव करें",
+  resetButton:"नई जाँच / रीसेट",
+  importantTitle:"महत्वपूर्ण:",
+  langButton:"English",
+  namePlaceholder:"किसान का नाम लिखें",
+  selectDistrict:"जिला चुनें",
+  selectCrop:"फसल चुनें",
+  soilReport:"मिट्टी विश्लेषण रिपोर्ट",
+  farmer:"किसान",
+  district:"जिला",
+  crop:"फसल",
+  date:"तारीख",
+  recommendations:"मिट्टी संबंधी observations",
+  acidic:"मिट्टी अम्लीय होने का संकेत",
+  alkaline:"मिट्टी क्षारीय होने का संकेत",
+  suitable:"इस सामान्य स्क्रीनिंग सीमा के भीतर",
+  highEC:"EC अधिक है; लवणता का जोखिम जाँचें",
+  lowOC:"इस स्क्रीनिंग सीमा के अनुसार Organic Carbon कम है",
+  lowN:"प्रोटोटाइप सीमा के अनुसार नाइट्रोजन कम है",
+  lowP:"प्रोटोटाइप सीमा के अनुसार फॉस्फोरस कम है",
+  lowK:"प्रोटोटाइप सीमा के अनुसार पोटैशियम कम है",
+  highOC:"Organic Carbon प्रोटोटाइप सीमा से कम नहीं है",
+  highN:"नाइट्रोजन प्रोटोटाइप सीमा से कम नहीं है",
+  highP:"फॉस्फोरस प्रोटोटाइप सीमा से कम नहीं है",
+  highK:"पोटैशियम प्रोटोटाइप सीमा से कम नहीं है",
+  resultNote:"ये शुरुआती स्क्रीनिंग observations हैं, प्रमाणित मिट्टी रिपोर्ट नहीं।",
+  fillAll:"कृपया मिट्टी जाँच के सभी मान सही भरें।",
+  fillFert:"कृपया तीनों पोषक तत्वों की अनुशंसित मात्रा और खेत का सही क्षेत्रफल भरें।",
+  fertResult:"खाद की गणना",
+  perHa:"प्रति हेक्टेयर",
+  totalField:"आपके पूरे खेत के लिए",
+  dap:"DAP (18-46-0)",
+  urea:"यूरिया (46% N)",
+  mop:"MOP (0-0-60)",
+  kg:"किलो",
+  excess:"केवल DAP से ही दर्ज N लक्ष्य से अधिक नाइट्रोजन मिल रही है। यूरिया की गणना नहीं की गई है। अनुशंसा और खाद का ग्रेड जाँचें।",
+  calculated:"गणना ऊपर बताए गए खाद के ग्रेड पर आधारित है। इस्तेमाल से पहले पुष्टि करें।"
+ }
+};
+
+function setText(id,key){
+ document.getElementById(id).textContent=translations[language][key];
+}
+
+function changeLanguage(){
+ language = language==="en" ? "hi" : "en";
+ document.documentElement.lang=language;
+
+ Object.keys(translations[language]).forEach(key=>{
+  const el=document.getElementById(key);
+  if(el) el.textContent=translations[language][key];
+ });
+
+ document.getElementById("farmer").placeholder=
+ translations[language].namePlaceholder;
+
+ document.querySelector("#district option").textContent=
+ translations[language].selectDistrict;
+
+ document.querySelector("#crop option").textContent=
+ translations[language].selectCrop;
+
+ document.getElementById("langButton").textContent=
+ translations[language].langButton;
+}
+
+function val(id){
+ return parseFloat(document.getElementById(id).value);
+}
+
+function safe(value){
+ return String(value).replace(/[&<>"']/g,function(ch){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[ch];
+ });
+}
+
 function analyze(){
-const farmer=document.getElementById('farmer').value||'Farmer';
-const district=document.getElementById('district').value;
-const crop=document.getElementById('crop').value;
-const ph=Number(document.getElementById('ph').value);
-const ec=Number(document.getElementById('ec').value);
-const oc=Number(document.getElementById('oc').value);
-const n=Number(document.getElementById('n').value);
-const p=Number(document.getElementById('p').value);
-const k=Number(document.getElementById('k').value);
+ const ph=val("ph");
+ const ec=val("ec");
+ const oc=val("oc");
+ const n=val("n");
+ const p=val("p");
+ const k=val("k");
 
-if(!document.getElementById('ph').value||
-!document.getElementById('ec').value||
-!document.getElementById('oc').value||
-!document.getElementById('n').value||
-!document.getElementById('p').value||
-!document.getElementById('k').value){
-alert('Please enter all soil test values.');
-return;
-}
-if(ph<0||ph>14||ec<0||oc<0||n<0||p<0||k<0){
-alert('Please enter valid soil test values.');
-return;
-}
+ const values=[ph,ec,oc,n,p,k];
+ if(values.some(v=>!Number.isFinite(v)||v<0)){
+  alert(translations[language].fillAll);
+  return;
+ }
 
-let advice=[];
+ const t=translations[language];
+ let observations=[];
 
-advice.push(ph<6.5?'Soil is acidic. Check lime requirement through a soil laboratory.':
-ph>7.5?'Soil is alkaline. Check suitable soil management practices.':
-'Soil pH is within a generally suitable range for many crops.');
+ if(ph<6.5) observations.push(t.acidic);
+ else if(ph>7.5) observations.push(t.alkaline);
+ else observations.push("pH: "+t.suitable);
 
-advice.push(ec>2?'Elevated salinity: assess salt tolerance and irrigation water quality.':
-'EC indicates relatively low salinity for many common crops.');
+ if(ec>2) observations.push(t.highEC);
+ if(oc<0.5) observations.push(t.lowOC);
+ else observations.push(t.highOC);
 
-advice.push(oc<0.5?'Organic carbon is low. Consider compost, FYM and residue management.':
-'Organic carbon is at a reasonable level.');
+ if(n<280) observations.push(t.lowN);
+ else observations.push(t.highN);
 
-advice.push(n<280?'Nitrogen is low by this general screening threshold.':
-'N status is not low by this general screening threshold.');
+ if(p<22) observations.push(t.lowP);
+ else observations.push(t.highP);
 
-advice.push(p<22?'Phosphorus is low by this general screening threshold.':
-'P status is not low by this general screening threshold.');
+ if(k<120) observations.push(t.lowK);
+ else observations.push(t.highK);
 
-advice.push(k<120?'Potassium is low by this general screening threshold.':
-'K status is not low by this general screening threshold.');
+ const farmer=safe(document.getElementById("farmer").value||"-");
+ const district=safe(document.getElementById("district").value||"-");
+ const crop=safe(document.getElementById("crop").value||"-");
 
-document.getElementById('report').innerHTML=`
-<h3>Farmer: ${escapeHTML(farmer)}</h3>
-<p><b>District:</b> ${escapeHTML(district)}</p>
-<p><b>Selected Crop:</b> ${escapeHTML(crop)}</p>
-<hr>
-<h3>Soil Test Summary</h3>
-<p>pH: ${ph} | EC: ${ec} dS/m</p>
-<p>Organic Carbon: ${oc}%</p>
-<p>N: ${n} | P: ${p} | K: ${k} kg/ha</p>
-<h3>Recommendations</h3>
-<ul>${advice.map(x=>'<li>'+x+'</li>').join('')}</ul>
-<p><b>Next step:</b> Confirm fertilizer requirements using the local soil test laboratory, crop-specific recommendations and official agricultural guidance.</p>
-<p><small>This is a preliminary screening tool, not a certified soil test report.</small></p>
-`;
-document.getElementById('result').style.display='block';
-document.getElementById('result').scrollIntoView({behavior:'smooth'});
+ const html=`
+ <h3>${t.soilReport}</h3>
+ <p><strong>${t.farmer}:</strong> ${farmer}</p>
+ <p><strong>${t.district}:</strong> ${district}</p>
+ <p><strong>${t.crop}:</strong> ${crop}</p>
+ <p><strong>${t.date}:</strong> ${new Date().toLocaleDateString()}</p>
+ <hr>
+ <p><strong>pH:</strong> ${ph} |
+ <strong>EC:</strong> ${ec} dS/m</p>
+ <p><strong>Organic Carbon:</strong> ${oc}%</p>
+ <p><strong>N:</strong> ${n} kg/ha |
+ <strong>P:</strong> ${p} kg/ha |
+ <strong>K:</strong> ${k} kg/ha</p>
+ <hr>
+ <strong>${t.recommendations}:</strong>
+ <ul>${observations.map(x=>"<li>"+safe(x)+"</li>").join("")}</ul>
+ <p class="small">${t.resultNote}</p>`;
+
+ const box=document.getElementById("soilResult");
+ box.innerHTML=html;
+ box.style.display="block";
 }
 
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;',
-'"':'&quot;',"'":'&#39;'
-}[c]));
+function fertilizer(){
+ const N=val("targetN");
+ const P=val("targetP");
+ const K=val("targetK");
+ const area=val("area");
+
+ if(
+  !Number.isFinite(N)||!Number.isFinite(P)||
+  !Number.isFinite(K)||!Number.isFinite(area)||
+  N<0||P<0||K<0||area<=0
+ ){
+  alert(translations[language].fillFert);
+  return;
+ }
+
+ // Assumed grades:
+ // DAP = 18% N and 46% P2O5
+ // Urea = 46% N
+ // MOP = 60% K2O
+
+ const dap=P/0.46;
+ const dapN=dap*0.18;
+ const ureaN=N-dapN;
+ const mop=K/0.60;
+
+ const t=translations[language];
+ let ureaHTML="";
+
+ if(ureaN<0){
+  ureaHTML=`<p><strong>${t.excess}</strong></p>`;
+ }else{
+  const urea=ureaN/0.46;
+  ureaHTML=`
+  <p><strong>${t.urea}:</strong>
+  ${urea.toFixed(2)} ${t.kg}/ha
+  (${(urea*area).toFixed(2)} ${t.kg})</p>`;
+ }
+
+ const html=`
+ <h3>${t.fertResult}</h3>
+ <h4>${t.perHa}</h4>
+ <p><strong>${t.dap}:</strong> ${dap.toFixed(2)} ${t.kg}/ha</p>
+ ${ureaHTML}
+ <p><strong>${t.mop}:</strong> ${mop.toFixed(2)} ${t.kg}/ha</p>
+ <hr>
+ <h4>${t.totalField} (${area} ha)</h4>
+ <p><strong>${t.dap}:</strong> ${(dap*area).toFixed(2)} ${t.kg}</p>
+ ${ureaN>=0?
+ `<p><strong>${t.urea}:</strong> ${((ureaN/0.46)*area).toFixed(2)} ${t.kg}</p>`:""}
+ <p><strong>${t.mop}:</strong> ${(mop*area).toFixed(2)} ${t.kg}</p>
+ <p class="small">${t.calculated}</p>`;
+
+ const box=document.getElementById("fertResult");
+ box.innerHTML=html;
+ box.style.display="block";
+}
+
+function resetForm(){
+ document.querySelectorAll("input").forEach(input=>{
+  if(input.id==="area") input.value="1";
+  else input.value="";
+ });
+ document.getElementById("district").selectedIndex=0;
+ document.getElementById("crop").selectedIndex=0;
+ document.getElementById("soilResult").style.display="none";
+ document.getElementById("fertResult").style.display="none";
 }
 </script>
+
 </body>
 </html>
