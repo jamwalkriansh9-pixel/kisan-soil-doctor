@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b38">
+<title>Kisan Soil Doctor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f7f0;color:#183322}
+header{background:#176b38;color:white;padding:25px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:27px}
+header p{margin-bottom:0}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:18px;border-radius:16px;margin:15px 0;box-shadow:0 3px 12px #00000010}
+h2{font-size:19px;color:#176b38;margin-top:0}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #ccd8cc;border-radius:9px;font-size:16px;background:white}
+button{border:0;border-radius:10px;padding:14px;background:#176b38;color:white;font-size:16px;font-weight:bold;width:100%;margin-top:15px}
+.secondary{background:#e4f1e5;color:#176b38}
+.result{display:none;line-height:1.7}
+.result h3{color:#176b38}
+footer{text-align:center;padding:20px;color:#647568;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌱 Kisan Soil Doctor</h1>
+<p>Smart Soil Testing & Crop Advisory for Indian Farmers</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>👨‍🌾 Farmer Details</h2>
+<label>Farmer Name</label>
+<input id="farmer" placeholder="Enter farmer name">
+
+<label>District</label>
+<select id="district">
+<option>Udhampur</option>
+<option>Jammu</option>
+<option>Kathua</option>
+<option>Samba</option>
+<option>Reasi</option>
+<option>Rajouri</option>
+<option>Poonch</option>
+<option>Doda</option>
+<option>Kishtwar</option>
+<option>Ramban</option>
+<option>Srinagar</option>
+<option>Anantnag</option>
+<option>Baramulla</option>
+<option>Other</option>
+</select>
+
+<label>Crop</label>
+<select id="crop">
+<option>Wheat</option>
+<option>Rice</option>
+<option>Maize</option>
+<option>Mustard</option>
+<option>Apple</option>
+<option>Vegetables</option>
+</select>
+</div>
+
+<div class="card">
+<h2>🧪 Soil Test Results</h2>
+
+<label>Soil pH (0–14)</label>
+<input type="number" id="ph" min="0" max="14" step="0.1" placeholder="Example: 7.2">
+
+<label>EC (dS/m)</label>
+<input type="number" id="ec" min="0" step="0.01" placeholder="Example: 0.5">
+
+<label>Organic Carbon (%)</label>
+<input type="number" id="oc" min="0" step="0.01" placeholder="Example: 0.6">
+
+<label>Nitrogen (kg/ha)</label>
+<input type="number" id="n" min="0" placeholder="Enter value">
+
+<label>Phosphorus (kg/ha)</label>
+<input type="number" id="p" min="0" placeholder="Enter value">
+
+<label>Potassium (kg/ha)</label>
+<input type="number" id="k" min="0" placeholder="Enter value">
+
+<button onclick="analyze()">Analyze My Soil</button>
+</div>
+
+<div class="card result" id="result">
+<h2>📊 Soil Health Report</h2>
+<div id="report"></div>
+<button onclick="window.print()" class="secondary">Print / Save PDF</button>
+<button onclick="location.reload()" class="secondary">New Test</button>
+</div>
+
+</main>
+
+<footer>
+Kisan Soil Doctor | Smart Farming for Better Agriculture
+</footer>
+
+<script>
+function analyze(){
+const farmer=document.getElementById('farmer').value||'Farmer';
+const district=document.getElementById('district').value;
+const crop=document.getElementById('crop').value;
+const ph=Number(document.getElementById('ph').value);
+const ec=Number(document.getElementById('ec').value);
+const oc=Number(document.getElementById('oc').value);
+const n=Number(document.getElementById('n').value);
+const p=Number(document.getElementById('p').value);
+const k=Number(document.getElementById('k').value);
+
+if(!document.getElementById('ph').value||
+!document.getElementById('ec').value||
+!document.getElementById('oc').value||
+!document.getElementById('n').value||
+!document.getElementById('p').value||
+!document.getElementById('k').value){
+alert('Please enter all soil test values.');
+return;
+}
+if(ph<0||ph>14||ec<0||oc<0||n<0||p<0||k<0){
+alert('Please enter valid soil test values.');
+return;
+}
+
+let advice=[];
+
+advice.push(ph<6.5?'Soil is acidic. Check lime requirement through a soil laboratory.':
+ph>7.5?'Soil is alkaline. Check suitable soil management practices.':
+'Soil pH is within a generally suitable range for many crops.');
+
+advice.push(ec>2?'Elevated salinity: assess salt tolerance and irrigation water quality.':
+'EC indicates relatively low salinity for many common crops.');
+
+advice.push(oc<0.5?'Organic carbon is low. Consider compost, FYM and residue management.':
+'Organic carbon is at a reasonable level.');
+
+advice.push(n<280?'Nitrogen is low by this general screening threshold.':
+'N status is not low by this general screening threshold.');
+
+advice.push(p<22?'Phosphorus is low by this general screening threshold.':
+'P status is not low by this general screening threshold.');
+
+advice.push(k<120?'Potassium is low by this general screening threshold.':
+'K status is not low by this general screening threshold.');
+
+document.getElementById('report').innerHTML=`
+<h3>Farmer: ${escapeHTML(farmer)}</h3>
+<p><b>District:</b> ${escapeHTML(district)}</p>
+<p><b>Selected Crop:</b> ${escapeHTML(crop)}</p>
+<hr>
+<h3>Soil Test Summary</h3>
+<p>pH: ${ph} | EC: ${ec} dS/m</p>
+<p>Organic Carbon: ${oc}%</p>
+<p>N: ${n} | P: ${p} | K: ${k} kg/ha</p>
+<h3>Recommendations</h3>
+<ul>${advice.map(x=>'<li>'+x+'</li>').join('')}</ul>
+<p><b>Next step:</b> Confirm fertilizer requirements using the local soil test laboratory, crop-specific recommendations and official agricultural guidance.</p>
+<p><small>This is a preliminary screening tool, not a certified soil test report.</small></p>
+`;
+document.getElementById('result').style.display='block';
+document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+}[c]));
+}
+</script>
+</body>
+</html>
